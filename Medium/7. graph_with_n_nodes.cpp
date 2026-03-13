@@ -28,34 +28,29 @@ int find_parent(int i, vector<int>& parent) {
     return parent[i] = find_parent(parent[i], parent);
 }
 
-void add_edge(vector<int>& parent, int i, int j) {
+void add_edge(vector<int>& parent, int i, int j, vector<int>& beauty, vector<int>& left, vector<int>& right) {
     int parent_i = find_parent(i, parent);
     int parent_j = find_parent(j, parent);
+
+    int beauti = beauty[parent_i] + beauty[parent_j];
+    if((right[parent_i] + 1 == left[parent_j]) || right[parent_j] + 1 == left[parent_i]) beauti--;
+    beauty[parent_i] = beauti;
+
+    left[parent_i] = min(left[parent_i], left[parent_j]);
+    right[parent_i] = max(right[parent_i], right[parent_j]);
+
     parent[parent_j] = parent_i;
 }
 
-int find_cons(int n, vector<int>& parent, int i) {
-    vector<int> v;
-    int parent_i = find_parent(i, parent);
-    for(int a = 0; a <= n; a++) {
-        if(find_parent(a) == parent_i) {
-            v.push_back(a);
-        }
-    }
-    sort(v.begin(), v.end());
-    int count = 1;
-    for(int a = 1; a < v.size(); a++) {
-        if(v[a] - v[a-1] > 1) count++;
-    }
-    return count;
-}
+
 
 int main()
 {
     int n, row, col;
     cin>>n>>row>>col;
     vector<vector<int>> q;
-    while(n > 0) {
+    int N = n;
+    while(N > 0) {
         int x = col;
         vector<int> temp;
         while(x > 0) {
@@ -65,19 +60,22 @@ int main()
             x--;
         }
         q.push_back(temp);
-        n--;
+        N--;
     }
-    vector<int> nums;
+    vector<int> beauty(n+1, 1);
+    vector<int> left(n+1);
+    vector<int> right(n+1);
+    for(int i = 0; i < n+1; i++) {left[i] = i; right[i] = i;}
     vector<int> parent;
-    for(int i = 1; i <= n; i++) {
-        nums.push_back(i);
+    for(int i = 0; i <= n; i++) {
         parent.push_back(i);
     }
     int ans = 0;
     for(auto it: q) {
-        if(it[0] == 1) add_edge(parent, it[1], it[2]);
-        else ans += find_cons(n, parent, it[1]);
+        if(it[0] == 1) add_edge(parent, it[1], it[2], beauty, left, right);
+        else ans += beauty[find_parent(it[1], parent)];
     }
+    cout << ans << endl;
 
     return 0;
 }
